@@ -1,44 +1,101 @@
+import FreeSimpleGUI as sg
 from view.tela_abstrata import TelaAbstrata
 
 
 class TelaRelatorios(TelaAbstrata):
+    def __init__(self):
+        super().__init__()
+
+    def init_components(self):
+        layout = [
+            [sg.Text("Relatórios Gerenciais", font=("Helvetica", 14, "bold"), justification="center", expand_x=True)],
+            [sg.HorizontalSeparator()],
+            [sg.Button("1 - Clínicas com Mais Atendimentos", key=1, size=(34, 2))],
+            [sg.Button("2 - Atendimento Mais Caro e Mais Barato", key=2, size=(34, 2))],
+            [sg.Button("3 - Procedimentos Mais Populares", key=3, size=(34, 2))],
+            [sg.Button("4 - Procedimento Mais Caro e Mais Barato", key=4, size=(34, 2))],
+            [sg.Button("0 - Voltar", key=0, size=(34, 2))],
+        ]
+        self.window = sg.Window("Relatórios", layout, element_justification="center")
+
     def tela_opcoes(self) -> int:
-        return self._le_opcao("RELATÓRIOS", {
-            1: "Clínicas com maior número de atendimentos",
-            2: "Atendimentos mais caros e mais baratos",
-            3: "Procedimentos mais realizados",
-            4: "Procedimentos mais caros e mais baratos",
-            0: "Retornar",
-        })
+        self.init_components()
+        button, _ = self.open()
+        self.close()
+        if button in (None, sg.WIN_CLOSED):
+            return 0
+        return button
 
     def mostra_relatorio_clinicas(self, dados: list):
-        print("\n--- Clínicas com mais atendimentos ---")
-        for posicao, d in enumerate(dados, start=1):
-            print(f"{posicao}. {d['nome']} ({d['cidade']}) - {d['total_atendimentos']} atendimento(s)")
+        linhas = [[d["clinica"], d["quantidade"]] for d in dados]
+        cabecalho = ["Clínica", "Total de Atendimentos"]
+        layout = [
+            [sg.Text("Clínicas por Quantidade de Atendimentos", font=("Helvetica", 13, "bold"))],
+            [sg.Table(values=linhas, headings=cabecalho, auto_size_columns=True, justification="left", num_rows=min(len(linhas), 12))],
+            [sg.Button("Fechar")],
+        ]
+        self.window = sg.Window("Relatório de Clínicas", layout)
+        self.open()
+        self.close()
 
     def mostra_relatorio_atendimentos(self, dados: dict):
-        print("\n--- Atendimentos mais caros ---")
-        self.__lista_atendimentos(dados["mais_caros"])
-        print("\n--- Atendimentos mais baratos ---")
-        self.__lista_atendimentos(dados["mais_baratos"])
+        caro = dados["mais_caro"]
+        barato = dados["mais_barato"]
+        texto = (
+            "ATENDIMENTO MAIS CARO\n"
+            f"  Código: #{caro['codigo']} | Data: {self.fmt_data(caro['data'])}\n"
+            f"  Clínica: {caro['clinica']} | Tipo: {caro['tipo']}\n"
+            f"  Paciente: {caro['paciente']} | Profissional: {caro['profissional']}\n"
+            f"  Valor Total: {self.fmt_moeda(caro['valor_total'])}\n\n"
+            + "-" * 60
+            + "\n\n"
+            "ATENDIMENTO MAIS BARATO\n"
+            f"  Código: #{barato['codigo']} | Data: {self.fmt_data(barato['data'])}\n"
+            f"  Clínica: {barato['clinica']} | Tipo: {barato['tipo']}\n"
+            f"  Paciente: {barato['paciente']} | Profissional: {barato['profissional']}\n"
+            f"  Valor Total: {self.fmt_moeda(barato['valor_total'])}"
+        )
+        layout = [
+            [sg.Text("Atendimento Mais Caro vs. Mais Barato", font=("Helvetica", 13, "bold"))],
+            [sg.Multiline(default_text=texto, size=(70, 14), disabled=True)],
+            [sg.Button("Fechar")],
+        ]
+        self.window = sg.Window("Relatório de Atendimentos", layout)
+        self.open()
+        self.close()
 
     def mostra_relatorio_procedimentos_populares(self, dados: list):
-        print("\n--- Procedimentos mais realizados ---")
-        for posicao, d in enumerate(dados, start=1):
-            print(f"{posicao}. {d['descricao']} - {d['quantidade']} vez(es)")
+        linhas = [[d["descricao"], d["quantidade"]] for d in dados]
+        cabecalho = ["Procedimento", "Quantidade Realizada"]
+        layout = [
+            [sg.Text("Procedimentos Mais Populares", font=("Helvetica", 13, "bold"))],
+            [sg.Table(values=linhas, headings=cabecalho, auto_size_columns=True, justification="left", num_rows=min(len(linhas), 12))],
+            [sg.Button("Fechar")],
+        ]
+        self.window = sg.Window("Relatório de Procedimentos Populares", layout)
+        self.open()
+        self.close()
 
     def mostra_relatorio_procedimentos_valores(self, dados: dict):
-        print("\n--- Procedimentos mais caros ---")
-        self.__lista_procedimentos(dados["mais_caros"])
-        print("\n--- Procedimentos mais baratos ---")
-        self.__lista_procedimentos(dados["mais_baratos"])
-
-    def __lista_atendimentos(self, atendimentos: list):
-        for posicao, a in enumerate(atendimentos, start=1):
-            print(f"{posicao}. Atend. nº {a['codigo']} | {self.fmt_data(a['data'])} | {a['tipo']} | "
-                  f"{a['clinica']} | {a['paciente']} | {self.fmt_moeda(a['valor_total'])}")
-
-    def __lista_procedimentos(self, procedimentos: list):
-        for posicao, p in enumerate(procedimentos, start=1):
-            print(f"{posicao}. {p['descricao']} | {self.fmt_moeda(p['custo'])} | "
-                  f"resp.: {p['profissional']} | atend. nº {p['codigo_atendimento']}")
+        caro = dados["mais_caro"]
+        barato = dados["mais_barato"]
+        texto = (
+            "PROCEDIMENTO MAIS CARO\n"
+            f"  Descrição: {caro['descricao']}\n"
+            f"  Custo: {self.fmt_moeda(caro['custo'])}\n"
+            f"  Profissional Responsável: {caro['profissional']}\n\n"
+            + "-" * 60
+            + "\n\n"
+            "PROCEDIMENTO MAIS BARATO\n"
+            f"  Descrição: {barato['descricao']}\n"
+            f"  Custo: {self.fmt_moeda(barato['custo'])}\n"
+            f"  Profissional Responsável: {barato['profissional']}"
+        )
+        layout = [
+            [sg.Text("Procedimento Mais Caro vs. Mais Barato", font=("Helvetica", 13, "bold"))],
+            [sg.Multiline(default_text=texto, size=(65, 12), disabled=True)],
+            [sg.Button("Fechar")],
+        ]
+        self.window = sg.Window("Relatório de Valores de Procedimentos", layout)
+        self.open()
+        self.close()
