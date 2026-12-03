@@ -1,77 +1,77 @@
-import math
 from abc import ABC, abstractmethod
 from datetime import date, datetime, time
+import FreeSimpleGUI as sg
 
 
 class TelaAbstrata(ABC):
+    def __init__(self):
+        sg.theme("Reddit")
+        self.__window = None
+
+    @property
+    def window(self):
+        return self.__window
+
+    @window.setter
+    def window(self, window):
+        self.__window = window
+
+    @abstractmethod
+    def init_components(self):
+        pass
 
     @abstractmethod
     def tela_opcoes(self) -> int:
         pass
 
-    def mostra_mensagem(self, msg: str):
-        print(f"\n>> {msg}")
+    def open(self) -> tuple:
+        button, values = self.__window.Read()
+        return button, values
 
-    # ------------------------------------------------------------------ menu
-    def _le_opcao(self, titulo: str, itens: dict) -> int:
-        print(f"\n======== {titulo} ========")
-        for numero, rotulo in itens.items():
-            print(f"  {numero} - {rotulo}")
-        return self.le_inteiro("Escolha a opção: ", list(itens))
+    def close(self):
+        if self.__window is not None:
+            self.__window.Close()
+            self.__window = None
 
-    # ---------------------------------------------------------------- leitura
-    def le_texto(self, mensagem: str) -> str:
-        while True:
-            valor = input(mensagem).strip()
-            if valor:
-                return valor
-            print("   Campo obrigatório. Tente novamente.")
+    def show_message(self, titulo: str, mensagem: str):
+        sg.Popup(titulo, mensagem)
 
-    def le_inteiro(self, mensagem: str, validos: list = None) -> int:
-        while True:
-            texto = input(mensagem).strip()
-            try:
-                valor = int(texto)
-            except ValueError:
-                print("   Digite um número inteiro.")
-                continue
-            if validos is not None and valor not in validos:
-                print(f"   Opção inválida. Valores aceitos: {', '.join(map(str, validos))}.")
-                continue
-            return valor
+    def _ler_inteiro(self, valor: str, campo: str) -> int:
+        texto = (valor or "").strip()
+        if not texto:
+            raise ValueError(f"O campo '{campo}' é obrigatório.")
+        try:
+            return int(texto)
+        except ValueError:
+            raise ValueError(f"O campo '{campo}' deve ser um número inteiro válido.")
 
-    def le_decimal(self, mensagem: str) -> float:
-        while True:
-            texto = input(mensagem).strip().replace("R$", "").strip()
-            if "," in texto:  # aceita 1.234,50 / 1234,50 / 1234.50
-                texto = texto.replace(".", "").replace(",", ".")
-            try:
-                valor = float(texto)
-            except ValueError:
-                print("   Digite um valor numérico (ex.: 150,00).")
-                continue
-            if not math.isfinite(valor):
-                print("   Valor inválido.")
-                continue
-            return valor
+    def _ler_decimal(self, valor: str, campo: str) -> float:
+        texto = (valor or "").strip().replace(",", ".")
+        if not texto:
+            raise ValueError(f"O campo '{campo}' é obrigatório.")
+        try:
+            return float(texto)
+        except ValueError:
+            raise ValueError(f"O campo '{campo}' deve ser um valor numérico válido.")
 
-    def le_data(self, mensagem: str) -> date:
-        while True:
-            texto = input(mensagem + " (dd/mm/aaaa): ").strip()
-            try:
-                return datetime.strptime(texto, "%d/%m/%Y").date()
-            except ValueError:
-                print("   Data inválida. Use o formato dd/mm/aaaa.")
+    def _ler_data(self, valor: str, campo: str) -> date:
+        texto = (valor or "").strip()
+        if not texto:
+            raise ValueError(f"O campo '{campo}' é obrigatório.")
+        try:
+            return datetime.strptime(texto, "%d/%m/%Y").date()
+        except ValueError:
+            raise ValueError(f"O campo '{campo}' deve estar no formato DD/MM/AAAA.")
 
-    def le_horario(self, mensagem: str) -> time:
-        while True:
-            texto = input(mensagem + " (hh:mm): ").strip()
-            try:
-                return datetime.strptime(texto, "%H:%M").time()
-            except ValueError:
-                print("   Horário inválido. Use o formato hh:mm.")
+    def _ler_horario(self, valor: str, campo: str) -> time:
+        texto = (valor or "").strip()
+        if not texto:
+            raise ValueError(f"O campo '{campo}' é obrigatório.")
+        try:
+            return datetime.strptime(texto, "%H:%M").time()
+        except ValueError:
+            raise ValueError(f"O campo '{campo}' deve estar no formato HH:MM.")
 
-    # ------------------------------------------------------------- formatação
     def fmt_data(self, valor: date) -> str:
         return valor.strftime("%d/%m/%Y")
 
@@ -79,17 +79,18 @@ class TelaAbstrata(ABC):
         return valor.strftime("%H:%M")
 
     def fmt_moeda(self, valor: float) -> str:
-        texto = f"{valor:,.2f}"
-        return "R$ " + texto.replace(",", "X").replace(".", ",").replace("X", ".")
+        return f"R$ {valor:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
     def fmt_cpf(self, cpf: str) -> str:
-        if len(cpf) == 11 and cpf.isdigit():
-            return f"{cpf[:3]}.{cpf[3:6]}.{cpf[6:9]}-{cpf[9:]}"
-        return cpf
+        digitos = "".join(c for c in str(cpf) if c.isdigit())
+        if len(digitos) == 11:
+            return f"{digitos[:3]}.{digitos[3:6]}.{digitos[6:9]}-{digitos[9:]}"
+        return str(cpf)
 
     def fmt_celular(self, celular: str) -> str:
-        if celular.isdigit() and len(celular) == 11:
-            return f"({celular[:2]}) {celular[2:7]}-{celular[7:]}"
-        if celular.isdigit() and len(celular) == 10:
-            return f"({celular[:2]}) {celular[2:6]}-{celular[6:]}"
-        return celular
+        digitos = "".join(c for c in str(celular) if c.isdigit())
+        if len(digitos) == 11:
+            return f"({digitos[:2]}) {digitos[2:7]}-{digitos[7:]}"
+        if len(digitos) == 10:
+            return f"({digitos[:2]}) {digitos[2:6]}-{digitos[6:]}"
+        return str(celular)
