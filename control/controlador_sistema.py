@@ -1,5 +1,3 @@
-import sys
-
 from control.controlador_atendimento import ControladorAtendimento
 from control.controlador_clinica import ControladorClinica
 from control.controlador_paciente import ControladorPaciente
@@ -10,7 +8,17 @@ from view.tela_principal import TelaPrincipal
 
 
 class ControladorSistema:
+    __instance = None
+
+    def __new__(cls):
+        if ControladorSistema.__instance is None:
+            ControladorSistema.__instance = object.__new__(cls)
+        return ControladorSistema.__instance
+
     def __init__(self):
+        if hasattr(self, "_ControladorSistema__inicializado"):
+            return
+        self.__inicializado = True
         self.__tela_principal = TelaPrincipal()
         self.__controlador_paciente = ControladorPaciente(self)
         self.__controlador_profissional = ControladorProfissional(self)
@@ -20,27 +28,27 @@ class ControladorSistema:
         self.__controlador_relatorios = ControladorRelatorios(self)
 
     @property
-    def controlador_paciente(self) -> ControladorPaciente:
+    def controlador_paciente(self):
         return self.__controlador_paciente
 
     @property
-    def controlador_profissional(self) -> ControladorProfissional:
+    def controlador_profissional(self):
         return self.__controlador_profissional
 
     @property
-    def controlador_clinica(self) -> ControladorClinica:
+    def controlador_clinica(self):
         return self.__controlador_clinica
 
     @property
-    def controlador_tipo_atendimento(self) -> ControladorTipoAtendimento:
+    def controlador_tipo_atendimento(self):
         return self.__controlador_tipo_atendimento
 
     @property
-    def controlador_atendimento(self) -> ControladorAtendimento:
+    def controlador_atendimento(self):
         return self.__controlador_atendimento
 
     @property
-    def controlador_relatorios(self) -> ControladorRelatorios:
+    def controlador_relatorios(self):
         return self.__controlador_relatorios
 
     def inicializa_sistema(self):
@@ -51,7 +59,12 @@ class ControladorSistema:
             0: self.encerra_sistema,
         }
         while True:
-            opcoes[self.__tela_principal.tela_opcoes()]()
+            opcao = self.__tela_principal.tela_opcoes()
+            funcao = opcoes.get(opcao)
+            if funcao:
+                funcao()
+            else:
+                self.__tela_principal.show_message("Aviso", "Opção inválida.")
 
     def abre_cadastros(self):
         opcoes = {
@@ -62,9 +75,11 @@ class ControladorSistema:
         }
         while True:
             opcao = self.__tela_principal.tela_opcoes_cadastros()
-            if opcao == 0:
-                return
-            opcoes[opcao]()
+            if opcao == 0 or opcao is None:
+                break
+            funcao = opcoes.get(opcao)
+            if funcao:
+                funcao()
 
     def abre_registros(self):
         opcoes = {
@@ -74,10 +89,12 @@ class ControladorSistema:
         }
         while True:
             opcao = self.__tela_principal.tela_opcoes_registros()
-            if opcao == 0:
-                return
-            opcoes[opcao]()
+            if opcao == 0 or opcao is None:
+                break
+            funcao = opcoes.get(opcao)
+            if funcao:
+                funcao()
 
     def encerra_sistema(self):
-        self.__tela_principal.mostra_mensagem("Encerrando o sistema...")
-        sys.exit(0)
+        self.__tela_principal.show_message("Encerrando", "Sistema encerrado com sucesso.")
+        exit(0)
