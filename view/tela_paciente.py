@@ -10,11 +10,11 @@ class TelaPaciente(TelaAbstrata):
         layout = [
             [sg.Text("Gerenciar Pacientes", font=("Helvetica", 14, "bold"), justification="center", expand_x=True)],
             [sg.HorizontalSeparator()],
-            [sg.Button("1 - Incluir Paciente", key=1, size=(26, 2))],
-            [sg.Button("2 - Alterar Paciente", key=2, size=(26, 2))],
-            [sg.Button("3 - Excluir Paciente", key=3, size=(26, 2))],
-            [sg.Button("4 - Listar Pacientes", key=4, size=(26, 2))],
-            [sg.Button("0 - Voltar", key=0, size=(26, 2))],
+            [sg.Button("1 - Incluir Paciente", key="1", size=(26, 2))],
+            [sg.Button("2 - Alterar Paciente", key="2", size=(26, 2))],
+            [sg.Button("3 - Excluir Paciente", key="3", size=(26, 2))],
+            [sg.Button("4 - Listar Pacientes", key="4", size=(26, 2))],
+            [sg.Button("0 - Voltar", key="0", size=(26, 2))],
         ]
         self.window = sg.Window("Pacientes", layout, element_justification="center")
 
@@ -22,9 +22,9 @@ class TelaPaciente(TelaAbstrata):
         self.init_components()
         button, _ = self.open()
         self.close()
-        if button in (None, sg.WIN_CLOSED):
+        if button in (None, sg.WIN_CLOSED, 0, "0"):
             return 0
-        return button
+        return int(button)
 
     def pega_dados_paciente(self, editar: bool = False) -> dict:
         titulo = "Alterar Paciente" if editar else "Cadastrar Paciente"

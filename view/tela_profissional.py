@@ -10,11 +10,11 @@ class TelaProfissional(TelaAbstrata):
         layout = [
             [sg.Text("Gerenciar Profissionais de Saúde", font=("Helvetica", 14, "bold"), justification="center", expand_x=True)],
             [sg.HorizontalSeparator()],
-            [sg.Button("1 - Incluir Profissional", key=1, size=(28, 2))],
-            [sg.Button("2 - Alterar Profissional", key=2, size=(28, 2))],
-            [sg.Button("3 - Excluir Profissional", key=3, size=(28, 2))],
-            [sg.Button("4 - Listar Profissionais", key=4, size=(28, 2))],
-            [sg.Button("0 - Voltar", key=0, size=(28, 2))],
+            [sg.Button("1 - Incluir Profissional", key="1", size=(28, 2))],
+            [sg.Button("2 - Alterar Profissional", key="2", size=(28, 2))],
+            [sg.Button("3 - Excluir Profissional", key="3", size=(28, 2))],
+            [sg.Button("4 - Listar Profissionais", key="4", size=(28, 2))],
+            [sg.Button("0 - Voltar", key="0", size=(28, 2))],
         ]
         self.window = sg.Window("Profissionais", layout, element_justification="center")
 
@@ -22,9 +22,9 @@ class TelaProfissional(TelaAbstrata):
         self.init_components()
         button, _ = self.open()
         self.close()
-        if button in (None, sg.WIN_CLOSED):
+        if button in (None, sg.WIN_CLOSED, 0, "0"):
             return 0
-        return button
+        return int(button)
 
     def pega_dados_profissional(self, editar: bool = False) -> dict:
         titulo = "Alterar Profissional" if editar else "Cadastrar Profissional"

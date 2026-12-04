@@ -10,11 +10,11 @@ class TelaRelatorios(TelaAbstrata):
         layout = [
             [sg.Text("Relatórios Gerenciais", font=("Helvetica", 14, "bold"), justification="center", expand_x=True)],
             [sg.HorizontalSeparator()],
-            [sg.Button("1 - Clínicas com Mais Atendimentos", key=1, size=(34, 2))],
-            [sg.Button("2 - Atendimento Mais Caro e Mais Barato", key=2, size=(34, 2))],
-            [sg.Button("3 - Procedimentos Mais Populares", key=3, size=(34, 2))],
-            [sg.Button("4 - Procedimento Mais Caro e Mais Barato", key=4, size=(34, 2))],
-            [sg.Button("0 - Voltar", key=0, size=(34, 2))],
+            [sg.Button("1 - Clínicas com Mais Atendimentos", key="1", size=(42, 2))],
+            [sg.Button("2 - Atendimento Mais Caro e Mais Barato", key="2", size=(42, 2))],
+            [sg.Button("3 - Procedimentos Mais Populares", key="3", size=(42, 2))],
+            [sg.Button("4 - Procedimento Mais Caro e Mais Barato", key="4", size=(42, 2))],
+            [sg.Button("0 - Voltar", key="0", size=(42, 2))],
         ]
         self.window = sg.Window("Relatórios", layout, element_justification="center")
 
@@ -22,9 +22,9 @@ class TelaRelatorios(TelaAbstrata):
         self.init_components()
         button, _ = self.open()
         self.close()
-        if button in (None, sg.WIN_CLOSED):
+        if button in (None, sg.WIN_CLOSED, 0, "0"):
             return 0
-        return button
+        return int(button)
 
     def mostra_relatorio_clinicas(self, dados: list):
         linhas = [[d["clinica"], d["quantidade"]] for d in dados]

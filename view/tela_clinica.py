@@ -10,12 +10,12 @@ class TelaClinica(TelaAbstrata):
         layout = [
             [sg.Text("Gerenciar Clínicas", font=("Helvetica", 14, "bold"), justification="center", expand_x=True)],
             [sg.HorizontalSeparator()],
-            [sg.Button("1 - Incluir Clínica", key=1, size=(28, 2))],
-            [sg.Button("2 - Alterar Clínica", key=2, size=(28, 2))],
-            [sg.Button("3 - Excluir Clínica", key=3, size=(28, 2))],
-            [sg.Button("4 - Listar Clínicas", key=4, size=(28, 2))],
-            [sg.Button("5 - Vincular Profissional", key=5, size=(28, 2))],
-            [sg.Button("0 - Voltar", key=0, size=(28, 2))],
+            [sg.Button("1 - Incluir Clínica", key="1", size=(28, 2))],
+            [sg.Button("2 - Alterar Clínica", key="2", size=(28, 2))],
+            [sg.Button("3 - Excluir Clínica", key="3", size=(28, 2))],
+            [sg.Button("4 - Listar Clínicas", key="4", size=(28, 2))],
+            [sg.Button("5 - Vincular Profissional", key="5", size=(28, 2))],
+            [sg.Button("0 - Voltar", key="0", size=(28, 2))],
         ]
         self.window = sg.Window("Clínicas", layout, element_justification="center")
 
@@ -23,9 +23,9 @@ class TelaClinica(TelaAbstrata):
         self.init_components()
         button, _ = self.open()
         self.close()
-        if button in (None, sg.WIN_CLOSED):
+        if button in (None, sg.WIN_CLOSED, 0, "0"):
             return 0
-        return button
+        return int(button)
 
     def pega_dados_clinica(self, editar: bool = False) -> dict:
         titulo = "Alterar Clínica" if editar else "Cadastrar Clínica"

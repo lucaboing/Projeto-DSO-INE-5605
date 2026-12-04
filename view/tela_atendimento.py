@@ -10,11 +10,11 @@ class TelaAtendimento(TelaAbstrata):
         layout = [
             [sg.Text("Gerenciar Atendimentos", font=("Helvetica", 14, "bold"), justification="center", expand_x=True)],
             [sg.HorizontalSeparator()],
-            [sg.Button("1 - Agendar Atendimento", key=1, size=(28, 2))],
-            [sg.Button("2 - Alterar Atendimento", key=2, size=(28, 2))],
-            [sg.Button("3 - Excluir Atendimento", key=3, size=(28, 2))],
-            [sg.Button("4 - Listar Atendimentos", key=4, size=(28, 2))],
-            [sg.Button("0 - Voltar", key=0, size=(28, 2))],
+            [sg.Button("1 - Agendar Atendimento", key="1", size=(28, 2))],
+            [sg.Button("2 - Alterar Atendimento", key="2", size=(28, 2))],
+            [sg.Button("3 - Excluir Atendimento", key="3", size=(28, 2))],
+            [sg.Button("4 - Listar Atendimentos", key="4", size=(28, 2))],
+            [sg.Button("0 - Voltar", key="0", size=(28, 2))],
         ]
         self.window = sg.Window("Atendimentos", layout, element_justification="center")
 
@@ -22,43 +22,43 @@ class TelaAtendimento(TelaAbstrata):
         self.init_components()
         button, _ = self.open()
         self.close()
-        if button in (None, sg.WIN_CLOSED):
+        if button in (None, sg.WIN_CLOSED, 0, "0"):
             return 0
-        return button
+        return int(button)
 
     def tela_opcoes_procedimentos(self) -> int:
         layout = [
             [sg.Text("Gerenciar Procedimentos", font=("Helvetica", 14, "bold"), justification="center", expand_x=True)],
             [sg.HorizontalSeparator()],
-            [sg.Button("1 - Incluir Procedimento", key=1, size=(28, 2))],
-            [sg.Button("2 - Alterar Procedimento", key=2, size=(28, 2))],
-            [sg.Button("3 - Excluir Procedimento", key=3, size=(28, 2))],
-            [sg.Button("4 - Listar Procedimentos", key=4, size=(28, 2))],
-            [sg.Button("0 - Voltar", key=0, size=(28, 2))],
+            [sg.Button("1 - Incluir Procedimento", key="1", size=(28, 2))],
+            [sg.Button("2 - Alterar Procedimento", key="2", size=(28, 2))],
+            [sg.Button("3 - Excluir Procedimento", key="3", size=(28, 2))],
+            [sg.Button("4 - Listar Procedimentos", key="4", size=(28, 2))],
+            [sg.Button("0 - Voltar", key="0", size=(28, 2))],
         ]
         self.window = sg.Window("Procedimentos", layout, element_justification="center")
         button, _ = self.open()
         self.close()
-        if button in (None, sg.WIN_CLOSED):
+        if button in (None, sg.WIN_CLOSED, 0, "0"):
             return 0
-        return button
+        return int(button)
 
     def tela_opcoes_pagamentos(self) -> int:
         layout = [
             [sg.Text("Gerenciar Pagamentos", font=("Helvetica", 14, "bold"), justification="center", expand_x=True)],
             [sg.HorizontalSeparator()],
-            [sg.Button("1 - Registrar Pagamento", key=1, size=(28, 2))],
-            [sg.Button("2 - Alterar Pagamento", key=2, size=(28, 2))],
-            [sg.Button("3 - Excluir Pagamento", key=3, size=(28, 2))],
-            [sg.Button("4 - Listar Pagamentos", key=4, size=(28, 2))],
-            [sg.Button("0 - Voltar", key=0, size=(28, 2))],
+            [sg.Button("1 - Registrar Pagamento", key="1", size=(28, 2))],
+            [sg.Button("2 - Alterar Pagamento", key="2", size=(28, 2))],
+            [sg.Button("3 - Excluir Pagamento", key="3", size=(28, 2))],
+            [sg.Button("4 - Listar Pagamentos", key="4", size=(28, 2))],
+            [sg.Button("0 - Voltar", key="0", size=(28, 2))],
         ]
         self.window = sg.Window("Pagamentos", layout, element_justification="center")
         button, _ = self.open()
         self.close()
-        if button in (None, sg.WIN_CLOSED):
+        if button in (None, sg.WIN_CLOSED, 0, "0"):
             return 0
-        return button
+        return int(button)
 
     def pega_dados_agendamento(self) -> dict:
         layout = [

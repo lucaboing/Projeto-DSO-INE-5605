@@ -10,11 +10,11 @@ class TelaTipoAtendimento(TelaAbstrata):
         layout = [
             [sg.Text("Gerenciar Tipos de Atendimento", font=("Helvetica", 14, "bold"), justification="center", expand_x=True)],
             [sg.HorizontalSeparator()],
-            [sg.Button("1 - Incluir Tipo", key=1, size=(28, 2))],
-            [sg.Button("2 - Alterar Tipo", key=2, size=(28, 2))],
-            [sg.Button("3 - Excluir Tipo", key=3, size=(28, 2))],
-            [sg.Button("4 - Listar Tipos", key=4, size=(28, 2))],
-            [sg.Button("0 - Voltar", key=0, size=(28, 2))],
+            [sg.Button("1 - Incluir Tipo", key="1", size=(28, 2))],
+            [sg.Button("2 - Alterar Tipo", key="2", size=(28, 2))],
+            [sg.Button("3 - Excluir Tipo", key="3", size=(28, 2))],
+            [sg.Button("4 - Listar Tipos", key="4", size=(28, 2))],
+            [sg.Button("0 - Voltar", key="0", size=(28, 2))],
         ]
         self.window = sg.Window("Tipos de Atendimento", layout, element_justification="center")
 
@@ -22,9 +22,9 @@ class TelaTipoAtendimento(TelaAbstrata):
         self.init_components()
         button, _ = self.open()
         self.close()
-        if button in (None, sg.WIN_CLOSED):
+        if button in (None, sg.WIN_CLOSED, 0, "0"):
             return 0
-        return button
+        return int(button)
 
     def pega_dados_tipo(self, editar: bool = False) -> dict:
         titulo = "Alterar Tipo de Atendimento" if editar else "Cadastrar Tipo de Atendimento"
